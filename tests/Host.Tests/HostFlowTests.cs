@@ -210,7 +210,19 @@ public sealed class HostFlowTests : IDisposable
 
         var ex = Assert.ThrowsAny<Exception>(() => factory.CreateClient());
 
-        Assert.Contains("no token validation", ex.ToString(), StringComparison.Ordinal);
+        Assert.Contains("token validation is not wired up", ex.ToString(), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Production_refuses_anonymous_mode_even_if_the_switch_is_copied()
+    {
+        using var factory = new WebApplicationFactory<Program>().WithWebHostBuilder(b =>
+        {
+            b.UseEnvironment("Production");
+            b.UseSetting("Host:AllowAnonymous", "true");
+        });
+        var ex = Assert.ThrowsAny<Exception>(() => factory.CreateClient());
+        Assert.Contains("requires Development", ex.ToString(), StringComparison.Ordinal);
     }
 
     private sealed class ExplodingBackend : IOrderBackend

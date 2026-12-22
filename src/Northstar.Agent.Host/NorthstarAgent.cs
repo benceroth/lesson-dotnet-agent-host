@@ -48,7 +48,14 @@ public sealed class NorthstarAgent : AgentApplication
             return;
         }
 
-        var request = new ConversationRequest(activity.Conversation?.Id ?? "unknown", customerId, activity.Text);
+        if (string.IsNullOrWhiteSpace(activity.Conversation?.Id))
+        {
+            await turnContext.SendActivityAsync(MessageFactory.Text("Start a conversation before asking about an order."), cancellationToken);
+            return;
+        }
+        // The demo has one configured tenant. Production must derive it from validated identity.
+        var request = new ConversationRequest(activity.Conversation.Id, customerId, activity.Text,
+            activity.ChannelId?.ToString() ?? "unknown", "northstar-demo");
         var reply = await _responder.RespondAsync(request, cancellationToken);
         await turnContext.SendActivityAsync(MessageFactory.Text(reply.Text), cancellationToken);
     }

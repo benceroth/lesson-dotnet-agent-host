@@ -1,7 +1,13 @@
 namespace Northstar.Agent.Core;
 
 /// <summary>Channel-agnostic input. <see cref="CustomerId"/> comes from authenticated identity mapping in the host.</summary>
-public sealed record ConversationRequest(string ConversationId, string CustomerId, string? Text);
+public sealed record ConversationRequest(string ConversationId, string CustomerId, string? Text,
+    string ChannelId = "local", string TenantId = "local")
+{
+    // Length framing prevents delimiter collisions; customer memory is personal even in a group chat.
+    public string StateKey => string.Concat(new[] { TenantId, ChannelId, CustomerId, ConversationId }
+        .Select(value => $"{value.Length}:{value}"));
+}
 
 public enum ReplyRoute
 {

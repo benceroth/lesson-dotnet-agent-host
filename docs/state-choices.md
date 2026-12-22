@@ -22,3 +22,7 @@ The SDK has its own storage abstraction (`IStorage`) for turn/conversation/user 
 - What must persist between turns, and for how long (retention).
 - Privacy and data governance of whatever is stored. Here: an order id and a counter.
 - Behavior when the store is down: this sample answers anyway, without follow-up memory (`ErrorHandlingTests.State_outage_*`). Your policy may differ.
+
+## Personal memory boundary
+
+`ConversationRequest.StateKey` frames tenant, channel, customer and conversation identifiers without delimiter ambiguity. The local host uses a fixed demo tenant; a deployed adapter must derive tenant and customer from validated identity. Group conversations do not share personal order memory. SQLite remains single-node, and overlapping turns need a concurrency policy before production scale-out.

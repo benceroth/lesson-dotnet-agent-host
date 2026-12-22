@@ -15,7 +15,7 @@ Treat everything below as a checklist to verify, not as a verified recipe. Alway
 - A public HTTPS endpoint that Azure Bot Service can reach, routed to `/api/messages`.
 - An Azure Bot / Entra app registration, giving a client id, a tenant id, and a credential.
 - SDK configuration in the shape the SDK's own samples use (see `appsettings.example.json`): `TokenValidation` (audiences, tenant), `Connections` (a service connection with authority, client id, secret or certificate/managed identity) and `ConnectionsMap`. Secrets via user secrets, environment variables or Key Vault.
-- **Token validation in this host.** Not implemented. The SDK exposes `AddAgentDefaults`, `AddAgentAuthorization`, `UseAgents` and `MapDefaultAgentEndpoints` in the 1.9.205 package, which looks like the intended route; it is not wired here and was not tried. Until it is, the host throws at startup unless `Host:AllowAnonymous` is true.
+- **Token validation in this host.** Not implemented. The SDK exposes `AddAgentDefaults`, `AddAgentAuthorization`, `UseAgents` and `MapDefaultAgentEndpoints` in the 1.9.205 package, which looks like the intended route; it is not wired here and was not tried. Until it is, the host requires Development and `Host:AllowAnonymous=true`; it refuses Production even if the switch is copied there.
 
 ## Per channel
 

@@ -1,5 +1,7 @@
 using System.Diagnostics;
 using System.Globalization;
+using System.Security.Cryptography;
+using System.Text;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Northstar.Agent.Actions;
@@ -46,11 +48,11 @@ public sealed class SupportResponder(
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
-            logger.LogError(ex, "Turn failed for conversation {ConversationId}", request.ConversationId);
+            logger.LogError("Turn failed: category={Category}", ex.GetType().Name);
             reply = new SupportReply(FailureMessage, ReplyRoute.Failure);
         }
 
-        var conversationId = request.ConversationId;
+        var conversationId = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(request.StateKey)))[..16];
         var elapsedMs = stopwatch.ElapsedMilliseconds;
         var route = reply.Route;
         logger.LogInformation(
@@ -72,7 +74,7 @@ public sealed class SupportResponder(
             return new SupportReply("That message is too long for me. Please keep it short, for example \"Where is order NS-1042?\"", ReplyRoute.TooLong);
         }
 
-        var current = await ReadStateAsync(request.ConversationId, ct);
+        var current = await ReadStateAsync(request.StateKey, ct);
         var intent = await model.InterpretAsync(text, new ModelContext(current.LastOrderId), ct);
         var caller = new CallerIdentity(request.CustomerId);
 
@@ -83,7 +85,7 @@ public sealed class SupportResponder(
             TurnCount = current.TurnCount + 1,
             LastOrderId = rememberedOrderId ?? current.LastOrderId,
         };
-        await WriteStateAsync(request.ConversationId, next, ct);
+        await WriteStateAsync(request.StateKey, next, ct);
         return reply;
     }
 
@@ -178,7 +180,7 @@ public sealed class SupportResponder(
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
-            logger.LogWarning(ex, "State read failed for conversation {ConversationId}; continuing without it", conversationId);
+            logger.LogWarning("State read failed: category={Category}; continuing without it", ex.GetType().Name);
             return ConversationState.Empty;
         }
     }
@@ -191,7 +193,7 @@ public sealed class SupportResponder(
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
-            logger.LogWarning(ex, "State write failed for conversation {ConversationId}; reply is still sent", conversationId);
+            logger.LogWarning("State write failed: category={Category}; reply is still sent", ex.GetType().Name);
         }
     }
 }

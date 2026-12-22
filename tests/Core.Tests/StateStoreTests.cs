@@ -75,7 +75,7 @@ public class StateStoreTests : IDisposable
 
         await chat.SayAsync("Where is NS-1042?");
 
-        var stored = await store.GetAsync("conv-1", CancellationToken.None);
+        var stored = await store.GetAsync(new ConversationRequest(chat.ConversationId, chat.CustomerId, null).StateKey, CancellationToken.None);
         Assert.Equal(new ConversationState("NS-1042", 1), stored);
         Assert.Equal(["LastOrderId", "TurnCount"], typeof(ConversationState).GetProperties().Where(p => p.Name != "EqualityContract" && p.Name != "Empty").Select(p => p.Name).Order());
     }

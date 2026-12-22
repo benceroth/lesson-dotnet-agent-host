@@ -81,12 +81,22 @@ public class ErrorHandlingTests
     }
 
     [Fact]
-    public async Task Failure_logs_keep_the_exception_for_operators()
+    public async Task Untrusted_conversation_identifiers_are_not_logged_verbatim()
+    {
+        var chat = new Chat { ConversationId = "synthetic-sensitive-identifier" };
+        await chat.SayAsync("Where is NS-1042?");
+        Assert.DoesNotContain("synthetic-sensitive-identifier", string.Join('\n', chat.Log.Messages), StringComparison.Ordinal);
+        Assert.Contains("route=OrderStatus", string.Join('\n', chat.Log.Messages), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Failure_logs_keep_the_category_without_exception_content()
     {
         var chat = new Chat(backend: new ThrowingBackend(new InvalidOperationException("boom-for-operators")));
 
         await chat.SayAsync("Where is NS-1042?");
 
-        Assert.Contains("boom-for-operators", string.Join('\n', chat.Log.Messages), StringComparison.Ordinal);
+        Assert.Contains("InvalidOperationException", string.Join('\n', chat.Log.Messages), StringComparison.Ordinal);
+        Assert.DoesNotContain("boom-for-operators", string.Join('\n', chat.Log.Messages), StringComparison.Ordinal);
     }
 }

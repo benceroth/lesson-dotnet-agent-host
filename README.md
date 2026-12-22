@@ -1,12 +1,43 @@
-# lesson-dotnet-agent-host
+# Receive an activity, then control the order lookup
 
-**Question this repo answers:** what does a first .NET agent need besides the model?
+A Microsoft 365 Agents SDK host with a rule-based model substitute, fictional orders and owner-checked actions. Learn hosting, interpretation, business authority and state as separate boundaries.
 
-**After reading it you can:** stand up a [Microsoft 365 Agents SDK](https://learn.microsoft.com/en-us/microsoft-365/agents-sdk/) host with one shared conversation flow, keep business actions narrow and owner-checked, choose where state lives, and test all of it without a model, a network or a secret.
+Companion material for [Build Your First .NET Agent Without Hiding the Hard Parts](https://medium.com/@benceroth/build-your-first-ai-agent-in-net-with-surprisingly-little-code-630952ad1691). The host, fake services and tests are already supplied here. Start by running this application, then follow the source walkthrough in the article.
 
-Companion code for the article *Build Your First .NET Agent Without Hiding the Hard Parts* ([read it on Medium](https://medium.com/@benceroth/build-your-first-ai-agent-in-net-with-surprisingly-little-code-630952ad1691)). The scenario is fictional: Northstar Outfitters, an order-support assistant.
+## Start here: receive one reply
 
-> The "AI" here is a deterministic, rule-based fake (`FakeModelClient`). That is deliberate: the sample proves the host, routing, actions, state and error paths. It is not an intelligent assistant.
+Requires .NET SDK 10. Initial package restore needs NuGet access; no model key or Azure account is used. From this repository root:
+
+```bash
+dotnet run --project src/Northstar.Agent.Host
+```
+
+Leave it running on `http://localhost:3978`. In a second PowerShell 7 terminal, from the same root:
+
+```powershell
+./scripts/smoke.ps1
+```
+
+The first reply reports NS-1042 shipped with FictionalExpress. Later requests test follow-up memory and someone else's order. Stop the host with Ctrl+C. Without PowerShell, run `dotnet test tests/Host.Tests` to exercise the HTTP activity boundary.
+
+The fake model recognizes scripted patterns; this is not a claim of natural-language intelligence. The actual SDK pipeline, owner checks and state behavior are exercised locally.
+
+**Next:** run `dotnet test tests/Actions.Tests`, then inspect [OrderActions](src/Northstar.Agent.Actions/OrderActions.cs). The model may suggest an ID; application code verifies who may see it.
+
+Anonymous mode requires both Development and `Host:AllowAnonymous=true`. State is personal and scoped by tenant, channel, customer and conversation; the demo tenant is fixed. Production authentication, account linking, Teams and Copilot require separate integration work and verification.
+
+[Read the article](https://medium.com/@benceroth/build-your-first-ai-agent-in-net-with-surprisingly-little-code-630952ad1691) · [Architecture](docs/architecture.md)
+
+## See the design
+
+![The SDK supplies a resolved caller and the state store supplies context to SupportResponder. It calls the model for untrusted intent and routes lookups through owner-checking OrderActions before the read-only backend.](docs/visuals/host-responsibilities.png)
+
+*There is no direct route from a model suggestion to the order backend. Application code must authorize the lookup.*
+
+Editable diagrams: [host responsibilities](docs/visuals/host-responsibilities.svg).
+
+<details>
+<summary>Reference, additional experiments and validation</summary>
 
 ## Run it (no model key, no cloud)
 
@@ -43,15 +74,7 @@ In `Development` the host maps every channel user to the demo customer `cust-ali
 
 A test (`ArchitectureTests`) fails if any project other than Host references `Microsoft.Agents.*`.
 
-```mermaid
-flowchart LR
-  C[Web chat / Teams / M365 Copilot] --> H[Host: SDK activity routes]
-  H --> R[Core: SupportResponder]
-  R --> M[Model: IModelClient]
-  R --> A[Actions: owner-checked]
-  A --> O[Order backend port]
-  R --> S[State: IStateStore]
-```
+The [architecture notes](docs/architecture.md) trace activity routing, caller resolution and the interfaces behind this boundary.
 
 ## Build it in stages
 
@@ -113,10 +136,12 @@ State provider: `State:Provider` = `InMemory` (default) or `Sqlite` (`State:Sqli
 - **No real model.** `IModelClient` is the swap point; no Azure OpenAI or Semantic Kernel implementation is included (see next-iteration).
 - Identity mapping is a configuration table, not real account linking.
 - SQLite is single-node. Cosmos DB / Blob storage are documented, not implemented.
-- The post's "illustrative implementation comparison" is not measured here: no hand-built second channel path exists.
+- No second-channel implementation or runtime comparison is included. The local tests exercise the shared HTTP host and application boundaries.
 
 ## License
 
 MIT. See [LICENSE](LICENSE), [SECURITY.md](SECURITY.md), [CONTRIBUTING.md](CONTRIBUTING.md).
 
 <sub>[Bence Roth](https://broth.hu/)</sub>
+
+</details>

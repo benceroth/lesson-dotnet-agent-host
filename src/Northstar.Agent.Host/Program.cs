@@ -7,10 +7,10 @@ var builder = WebApplication.CreateBuilder(args);
 
 // Fail closed: this sample ships no token validation, so it only starts when anonymous access is explicitly allowed
 // (appsettings.Development.json does that for local testing). See docs/channel-setup.md.
-if (!builder.Configuration.GetValue<bool>("Host:AllowAnonymous"))
+if (!builder.Environment.IsDevelopment() || !builder.Configuration.GetValue<bool>("Host:AllowAnonymous"))
 {
     throw new InvalidOperationException(
-        "Host:AllowAnonymous is false and this sample has no token validation wired up. " +
+        "This sample requires Development and Host:AllowAnonymous=true; token validation is not wired up. " +
         "Run in Development for local testing, or add Entra ID token validation first (docs/channel-setup.md).");
 }
 
