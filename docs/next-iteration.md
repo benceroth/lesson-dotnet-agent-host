@@ -1,6 +1,6 @@
 # Next iteration
 
-Mirrors the post's list. Items marked **done** exist in this repo; the rest are suggestions, not implemented.
+Expands on "What to do next" in the story. Items marked **done** exist in this repo; the rest are suggestions, not implemented.
 
 - **Application service before the first model call: done.** `ISupportResponder` sits between the handler and everything else.
 - **One read-only tool first: done** (`GetOrderStatus`, plus two more read-only actions). Observing what a *real* model asks for needs a real model: **not done**.

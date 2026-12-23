@@ -102,9 +102,10 @@ git checkout stage-1
 1. **Add a tool.** Add `get_tracking_events(orderId)` to `OrderActions`: validate, check ownership, return a limited view. Write the ownership test first.
 2. **Write a real model client.** Implement `IModelClient` on top of your provider of choice. It must only return an `Intent`. Re-run `dotnet test` and `dotnet run --project break-it` unchanged.
 3. **Add a break-it case.** Make the order backend return an order whose `CustomerId` is someone else's from `ListOrdersForCustomerAsync` and check the reply never lists it.
+
 ## Claims, and where they are proven
 
-| Claim from the post | Proof |
+| Claim | Proof |
 |---|---|
 | Test order lookup without a model | `tests/Core.Tests/ConversationTests.cs` |
 | Narrow action; model suggests, code authorizes | `tests/Actions.Tests/OrderActionsTests.cs` (`GetOrderStatus_refuses_an_order_owned_by_someone_else`) |
@@ -137,6 +138,13 @@ State provider: `State:Provider` = `InMemory` (default) or `Sqlite` (`State:Sqli
 - Identity mapping is a configuration table, not real account linking.
 - SQLite is single-node. Cosmos DB / Blob storage are documented, not implemented.
 - No second-channel implementation or runtime comparison is included. The local tests exercise the shared HTTP host and application boundaries.
+
+## Where to go next
+
+| Repo | What it covers |
+|---|---|
+| [lesson-agent-harness](https://github.com/benceroth/lesson-agent-harness) | Limits, approvals and durable state for agents that act |
+| [lesson-agent-feedback-loop](https://github.com/benceroth/lesson-agent-feedback-loop) | Give an agent a checked feedback loop |
 
 ## License
 
