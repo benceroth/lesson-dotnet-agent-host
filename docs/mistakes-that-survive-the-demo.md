@@ -1,6 +1,6 @@
 # Mistakes that survive the demo
 
-Mirrors the list in the post, with pointers into this repo. "Partly" means the repo shows the guardrail but the full fix needs work outside a sample.
+Covers the mistakes listed in the story and a few more, with pointers into this repo. "Partly" means the repo shows the guardrail but the full fix needs work outside a sample.
 
 | Mistake | What the repo does | Where |
 |---|---|---|
